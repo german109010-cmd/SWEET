@@ -1,0 +1,1313 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sweet Shop -- gummies, lollipops, honey</title>
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <!-- Telegram Web App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* ==== ПОЛНЫЙ CSS (сохранён из исходного файла, без изменений) ==== */
+        html, body {
+            margin: 0; 
+            padding: 0;
+            background: #000 !important;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --bg: #000;
+            --card: #1c1c1e;
+            --card2: #2c2c2e;
+            --glass: rgba(28, 28, 30, 0.7);
+            --text: #fff;
+            --text-secondary: #8e8e93;
+            --text-muted: #5a5a5e;
+            --border: rgba(255, 255, 255, 0.08);
+            --primary: #007AFF;
+            --green: #34c759;
+            --red: #ff3b30;
+            --yellow: #ffcc00;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ===== SCREENS ===== */
+        .screen {
+            display: none; 
+            animation: fade .3s ease;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            padding: 16px 20px;
+            backdrop-filter: blur(20px);
+            background: var(--glass);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 18px;
+            transition: transform 0.2s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== PRODUCTS LIST ===== */
+        .products-section {
+            padding: 0 20px 120px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-left: 4px;
+            color: var(--text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .product-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: var(--card2);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            color: var(--text);
+        }
+
+        .product-price {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .product-description {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .product-btn {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+            background: none;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .product-btn:active {
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        /* ===== CART BADGE ===== */
+        .cart-badge {
+            position: relative;
+        }
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 88px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 200;
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .bottom.visible {
+            transform: translateY(0);
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-secondary);
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            user-select: none;
+            outline: none;
+            background: none;
+            border: none;
+            color: white;
+        }
+
+        .nav.active {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav:active {
+            transform: scale(0.95);
+        }
+
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .nav span {
+            color: var(--text-secondary);
+        }
+
+        .nav.active span {
+            color: var(--text);
+        }
+
+        /* ===== MODALS ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 250;
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s;
+        }
+
+        .modal {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 32px 32px 0 0;
+            transform: translateY(100%);
+            transition: 0.35s cubic-bezier(.2, .8, .2, 1);
+            z-index: 300;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal.open {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .close-modal {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            border: none;
+            font-size: 16px;
+            color: white;
+        }
+
+        .close-modal:active {
+            transform: scale(0.95);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .input-field, select, textarea {
+            width: 100%;
+            padding: 16px;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+            border: none;
+            color: white;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--text-secondary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+            border: none;
+            transition: transform 0.2s;
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 20px;
+            color: var(--text);
+            font-size: 14px;
+            display: none;
+            z-index: 400;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.active {
+            display: block;
+            animation: toastSlide 0.3s ease;
+        }
+
+        @keyframes toastSlide {
+            from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        /* ===== CART ITEM ===== */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .cart-item-price {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .cart-total {
+            margin-top: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* ===== ADMIN ORDER ITEM ===== */
+        .order-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 10px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .order-id {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .order-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: var(--yellow);
+            color: #000;
+        }
+
+        .order-status.completed {
+            background: var(--green);
+            color: #000;
+        }
+
+        .order-detail {
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .order-products {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ОСНОВНОЙ ЭКРАН КАТАЛОГА ===== -->
+<div id="catalog-screen" class="screen active">
+    <div class="header">
+        <div class="logo">🍭 Sweet Shop</div>
+        <div class="header-actions">
+            <button class="icon-btn cart-badge" id="cartBtn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count" id="cartCount" style="display: none;">0</span>
+            </button>
+            <button class="icon-btn" id="adminBtn" style="display: none;">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Список товаров -->
+    <div class="products-section">
+        <div class="section-title">
+            <span id="categoryTitle">All Products</span>
+        </div>
+        <div class="products-list" id="productsList">
+            <!-- динамически загружается -->
+        </div>
+    </div>
+</div>
+
+<!-- ===== ЭКРАН АДМИНКИ (только для админа) ===== -->
+<div id="admin-screen" class="screen">
+    <div class="header">
+        <div class="logo">⚙️ Admin Panel</div>
+        <div class="header-actions">
+            <button class="icon-btn" id="backToCatalogBtn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+
+    <div style="padding: 20px;">
+        <!-- Вкладки: товары / заказы -->
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button class="btn" id="adminProductsTabBtn">Products</button>
+            <button class="btn" id="adminOrdersTabBtn">Orders</button>
+        </div>
+
+        <!-- Панель товаров -->
+        <div id="adminProductsPanel">
+            <button class="auth-btn" id="addProductBtn" style="margin-bottom: 20px; width: 100%;">
+                <i class="fas fa-plus"></i> Add Product
+            </button>
+            <div class="section-title">Manage Products</div>
+            <div id="adminProductsList" class="products-list"></div>
+        </div>
+
+        <!-- Панель заказов -->
+        <div id="adminOrdersPanel" style="display: none;">
+            <div class="section-title">Orders</div>
+            <div id="ordersList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО ТОВАРА (добавление/редактирование) ===== -->
+<div class="modal" id="productModal">
+    <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Add Product</div>
+        <button class="close-modal" id="closeProductModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="input-group">
+            <label class="input-label">Name</label>
+            <input type="text" class="input-field" id="productName" placeholder="e.g. Honey Lollipop">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Description</label>
+            <textarea class="input-field" id="productDescription" rows="3" placeholder="Short description"></textarea>
+        </div>
+        <div class="input-group">
+            <label class="input-label">Price ($)</label>
+            <input type="number" class="input-field" id="productPrice" placeholder="5.99" min="0" step="0.01">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Category</label>
+            <select class="input-field" id="productCategory">
+                <option value="gummies">Gummies</option>
+                <option value="lollipops">Lollipops</option>
+                <option value="honey">Honey</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label class="input-label">Image</label>
+            <input type="file" id="productImage" accept="image/*" class="input-field" style="padding: 10px;">
+            <div id="imagePreview" style="margin-top: 10px; text-align: center;">
+                <img id="previewImg" src="#" alt="preview" style="max-width: 100%; max-height: 150px; border-radius: 12px; display: none;">
+            </div>
+        </div>
+        <input type="hidden" id="editProductId">
+    </div>
+    <div class="modal-footer">
+        <button class="btn" id="cancelProductBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveProductBtn">Save</button>
+    </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО КОРЗИНЫ ===== -->
+<div class="modal" id="cartModal">
+    <div class="modal-header">
+        <div class="modal-title">Your Cart</div>
+        <button class="close-modal" id="closeCartModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+        <div id="cartItemsList"></div>
+        <div class="cart-total" id="cartTotal">Total: $0.00</div>
+        <button class="btn btn-primary" id="checkoutBtn" style="width: 100%; margin-top: 16px;">Proceed to Order</button>
+    </div>
+    <div class="modal-footer">
+        <button class="btn" id="closeCartBtn">Close</button>
+    </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО ОФОРМЛЕНИЯ ЗАКАЗА ===== -->
+<div class="modal" id="orderModal">
+    <div class="modal-header">
+        <div class="modal-title">Order Details</div>
+        <button class="close-modal" id="closeOrderModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="input-group">
+            <label class="input-label">Delivery Address</label>
+            <input type="text" class="input-field" id="orderAddress" placeholder="Street, city, etc.">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Delivery Date</label>
+            <input type="date" class="input-field" id="orderDate">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Delivery Time</label>
+            <input type="time" class="input-field" id="orderTime">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Recipient Name</label>
+            <input type="text" class="input-field" id="orderRecipient" placeholder="Who will receive?">
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn" id="cancelOrderBtn">Cancel</button>
+        <button class="btn btn-primary" id="submitOrderBtn">Submit Order</button>
+    </div>
+</div>
+
+<!-- ===== НИЖНЯЯ НАВИГАЦИЯ (исправленные иконки) ===== -->
+<div class="bottom visible" id="bottomNav">
+    <button class="nav active" data-category="all">
+        <div class="nav-icon"><i class="fas fa-home"></i></div>
+        <span>All</span>
+    </button>
+    <button class="nav" data-category="gummies">
+        <div class="nav-icon"><i class="fas fa-bear"></i></div>   <!-- медведь для мармелада -->
+        <span>Gummies</span>
+    </button>
+    <button class="nav" data-category="lollipops">
+        <div class="nav-icon"><i class="fas fa-candy-cane"></i></div> <!-- леденец -->
+        <span>Lollipops</span>
+    </button>
+    <button class="nav" data-category="honey">
+        <div class="nav-icon"><i class="fas fa-jar"></i></div>   <!-- банка для мёда -->
+        <span>Honey</span>
+    </button>
+</div>
+
+<!-- Оверлей и тост -->
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast"><span id="toastMessage"></span></div>
+
+<script>
+    // ===== Firebase Config =====
+    const firebaseConfig = {
+        apiKey: "AIzaSyDCSqn85pRxwe-kbwTwA7q6a2NUHVEqQ6Q",
+        authDomain: "minimal-ac52f.firebaseapp.com",
+        projectId: "minimal-ac52f",
+        storageBucket: "minimal-ac52f.firebasestorage.app",
+        messagingSenderId: "201795287217",
+        appId: "1:201795287217:web:6f68df903011312e834a90"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    // ===== Telegram Web App =====
+    let tg = window.Telegram?.WebApp;
+    const ADMIN_TG_ID = 1955467207; // Ваш Telegram ID
+    let isAdmin = false;
+
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const userId = tg.initDataUnsafe.user.id;
+        if (userId === ADMIN_TG_ID) {
+            isAdmin = true;
+        }
+    }
+
+    // ===== Глобальное состояние =====
+    const App = {
+        products: [],
+        cart: [], // { id, name, price, quantity, imageUrl }
+        currentCategory: 'all',
+
+        // Инициализация
+        async init() {
+            this.cacheElements();
+            this.setupEventListeners();
+            await this.loadProducts();
+            this.renderCatalog();
+
+            // Показываем кнопку админа, если админ
+            if (isAdmin) {
+                document.getElementById('adminBtn').style.display = 'flex';
+            }
+        },
+
+        cacheElements() {
+            this.elements = {
+                catalogScreen: document.getElementById('catalog-screen'),
+                adminScreen: document.getElementById('admin-screen'),
+                productsList: document.getElementById('productsList'),
+                adminProductsList: document.getElementById('adminProductsList'),
+                ordersList: document.getElementById('ordersList'),
+                cartCount: document.getElementById('cartCount'),
+                cartItemsList: document.getElementById('cartItemsList'),
+                cartTotal: document.getElementById('cartTotal'),
+                categoryTitle: document.getElementById('categoryTitle'),
+                overlay: document.getElementById('overlay'),
+                toast: document.getElementById('toast'),
+                toastMessage: document.getElementById('toastMessage')
+            };
+        },
+
+        // Загрузка товаров из Firestore
+        async loadProducts() {
+            try {
+                const snapshot = await db.collection('products').orderBy('createdAt', 'desc').get();
+                this.products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            } catch (error) {
+                console.error('Error loading products:', error);
+                this.showToast('Failed to load products');
+            }
+        },
+
+        // Отображение каталога (с фильтром по категории)
+        renderCatalog() {
+            if (!this.elements.productsList) return;
+
+            let filtered = this.products;
+            if (this.currentCategory !== 'all') {
+                filtered = this.products.filter(p => p.category === this.currentCategory);
+            }
+
+            if (filtered.length === 0) {
+                this.elements.productsList.innerHTML = '<div class="empty-transactions">No products yet</div>';
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(product => {
+                html += `
+                    <div class="product-item">
+                        <div class="product-image">
+                            <img src="${product.imageUrl || 'https://via.placeholder.com/60?text=No+Image'}" alt="${product.name}">
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">$${product.price}</div>
+                            <div class="product-description">${product.description || ''}</div>
+                        </div>
+                        <div class="product-actions">
+                            <button class="product-btn add-to-cart" data-id="${product.id}">Add to cart</button>
+                        </div>
+                    </div>
+                `;
+            });
+            this.elements.productsList.innerHTML = html;
+
+            // Обработчики добавления в корзину
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const productId = btn.dataset.id;
+                    this.addToCart(productId);
+                });
+            });
+
+            // Обновляем заголовок категории
+            const categoryNames = { all: 'All Products', gummies: 'Gummies', lollipops: 'Lollipops', honey: 'Honey' };
+            this.elements.categoryTitle.textContent = categoryNames[this.currentCategory] || 'Products';
+        },
+
+        // Добавление в корзину
+        addToCart(productId) {
+            const product = this.products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = this.cart.find(item => item.id === productId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                this.cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    imageUrl: product.imageUrl
+                });
+            }
+            this.updateCartBadge();
+            this.showToast(`${product.name} added to cart`);
+        },
+
+        // Обновление счётчика корзины
+        updateCartBadge() {
+            const totalQty = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (totalQty > 0) {
+                this.elements.cartCount.textContent = totalQty;
+                this.elements.cartCount.style.display = 'flex';
+            } else {
+                this.elements.cartCount.style.display = 'none';
+            }
+        },
+
+        // Отображение корзины в модальном окне
+        renderCartModal() {
+            const container = this.elements.cartItemsList;
+            if (!container) return;
+
+            if (this.cart.length === 0) {
+                container.innerHTML = '<div class="empty-transactions">Your cart is empty</div>';
+                this.elements.cartTotal.textContent = 'Total: $0.00';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            this.cart.forEach(item => {
+                total += item.price * item.quantity;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price} each</div>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button class="qty-btn" data-id="${item.id}" data-change="-1">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn" data-id="${item.id}" data-change="+1">+</button>
+                            <button class="qty-btn" data-id="${item.id}" data-change="remove" style="color: var(--red);"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            this.elements.cartTotal.textContent = `Total: $${total.toFixed(2)}`;
+
+            // Обработчики изменения количества
+            container.querySelectorAll('.qty-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const change = btn.dataset.change;
+                    this.updateCartItem(id, change);
+                });
+            });
+        },
+
+        // Изменение количества товара в корзине
+        updateCartItem(productId, change) {
+            const index = this.cart.findIndex(item => item.id === productId);
+            if (index === -1) return;
+
+            if (change === 'remove') {
+                this.cart.splice(index, 1);
+            } else {
+                const delta = parseInt(change);
+                const newQty = this.cart[index].quantity + delta;
+                if (newQty <= 0) {
+                    this.cart.splice(index, 1);
+                } else {
+                    this.cart[index].quantity = newQty;
+                }
+            }
+            this.updateCartBadge();
+            this.renderCartModal(); // обновляем отображение корзины
+        },
+
+        // Открыть модальное окно
+        openModal(modal) {
+            if (modal) {
+                modal.classList.add('open');
+                this.elements.overlay.style.opacity = '1';
+                this.elements.overlay.style.pointerEvents = 'auto';
+            }
+        },
+
+        closeModal(modal) {
+            if (modal) {
+                modal.classList.remove('open');
+                this.elements.overlay.style.opacity = '0';
+                this.elements.overlay.style.pointerEvents = 'none';
+            }
+        },
+
+        showToast(msg, duration = 3000) {
+            this.elements.toastMessage.textContent = msg;
+            this.elements.toast.classList.add('active');
+            setTimeout(() => this.elements.toast.classList.remove('active'), duration);
+        },
+
+        // Переключение экранов
+        goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId)?.classList.add('active');
+            if (screenId === 'catalog-screen') {
+                this.renderCatalog();
+            } else if (screenId === 'admin-screen' && isAdmin) {
+                this.renderAdminProducts();
+                this.renderAdminOrders();
+            }
+        },
+
+        // === Админка: управление товарами ===
+        renderAdminProducts() {
+            if (!this.elements.adminProductsList) return;
+            if (this.products.length === 0) {
+                this.elements.adminProductsList.innerHTML = '<div class="empty-transactions">No products. Add one!</div>';
+                return;
+            }
+
+            let html = '';
+            this.products.forEach(product => {
+                html += `
+                    <div class="product-item">
+                        <div class="product-image">
+                            <img src="${product.imageUrl || 'https://via.placeholder.com/60'}" alt="">
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">$${product.price}</div>
+                        </div>
+                        <div class="product-actions">
+                            <button class="product-btn edit-product" data-id="${product.id}"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="product-btn delete-product" data-id="${product.id}" style="color: var(--red);"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            this.elements.adminProductsList.innerHTML = html;
+
+            document.querySelectorAll('.edit-product').forEach(btn => {
+                btn.addEventListener('click', () => this.openEditProduct(btn.dataset.id));
+            });
+            document.querySelectorAll('.delete-product').forEach(btn => {
+                btn.addEventListener('click', () => this.deleteProduct(btn.dataset.id));
+            });
+        },
+
+        openAddProduct() {
+            document.getElementById('modalTitle').textContent = 'Add Product';
+            document.getElementById('productName').value = '';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productCategory').value = 'gummies';
+            document.getElementById('editProductId').value = '';
+            document.getElementById('previewImg').style.display = 'none';
+            document.getElementById('productImage').value = '';
+            this.openModal(document.getElementById('productModal'));
+        },
+
+        async openEditProduct(productId) {
+            const product = this.products.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Product';
+            document.getElementById('productName').value = product.name || '';
+            document.getElementById('productDescription').value = product.description || '';
+            document.getElementById('productPrice').value = product.price || '';
+            document.getElementById('productCategory').value = product.category || 'gummies';
+            document.getElementById('editProductId').value = productId;
+            if (product.imageUrl) {
+                document.getElementById('previewImg').src = product.imageUrl;
+                document.getElementById('previewImg').style.display = 'block';
+            } else {
+                document.getElementById('previewImg').style.display = 'none';
+            }
+            this.openModal(document.getElementById('productModal'));
+        },
+
+        async saveProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const category = document.getElementById('productCategory').value;
+            const file = document.getElementById('productImage').files[0];
+            const editId = document.getElementById('editProductId').value;
+
+            if (!name || isNaN(price) || !category) {
+                this.showToast('Please fill in name, price and category');
+                return;
+            }
+
+            let imageUrl = document.getElementById('previewImg').src;
+            if (file) {
+                try {
+                    const ref = storage.ref(`products/${Date.now()}_${file.name}`);
+                    await ref.put(file);
+                    imageUrl = await ref.getDownloadURL();
+                } catch (error) {
+                    console.error('Image upload error:', error);
+                    this.showToast('Failed to upload image');
+                    return;
+                }
+            }
+
+            const productData = {
+                name,
+                description,
+                price,
+                category,
+                imageUrl: imageUrl || '',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                if (editId) {
+                    await db.collection('products').doc(editId).update(productData);
+                    this.showToast('Product updated');
+                } else {
+                    productData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('products').add(productData);
+                    this.showToast('Product added');
+                }
+                this.closeModal(document.getElementById('productModal'));
+                await this.loadProducts();
+                this.renderCatalog();
+                if (isAdmin) this.renderAdminProducts();
+            } catch (error) {
+                console.error('Save error:', error);
+                this.showToast('Error saving product');
+            }
+        },
+
+        async deleteProduct(productId) {
+            if (!confirm('Delete this product?')) return;
+            try {
+                await db.collection('products').doc(productId).delete();
+                this.showToast('Product deleted');
+                await this.loadProducts();
+                this.renderCatalog();
+                if (isAdmin) this.renderAdminProducts();
+            } catch (error) {
+                console.error('Delete error:', error);
+                this.showToast('Error deleting product');
+            }
+        },
+
+        // === Админка: заказы ===
+        async renderAdminOrders() {
+            const container = this.elements.ordersList;
+            if (!container) return;
+
+            try {
+                const snapshot = await db.collection('orders').orderBy('createdAt', 'desc').get();
+                const orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                if (orders.length === 0) {
+                    container.innerHTML = '<div class="empty-transactions">No orders yet</div>';
+                    return;
+                }
+
+                let html = '';
+                orders.forEach(order => {
+                    const statusClass = order.completed ? 'completed' : '';
+                    const statusText = order.completed ? 'Completed' : 'New';
+                    html += `
+                        <div class="order-item">
+                            <div class="order-header">
+                                <span class="order-id">#${order.id.slice(-6)}</span>
+                                <span class="order-status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="order-detail"><strong>Address:</strong> ${order.address}</div>
+                            <div class="order-detail"><strong>Date:</strong> ${order.date} at ${order.time}</div>
+                            <div class="order-detail"><strong>Recipient:</strong> ${order.recipient}</div>
+                            <div class="order-products"><strong>Products:</strong><br>${order.products.map(p => `${p.name} x${p.quantity}`).join(', ')}</div>
+                            <div class="order-actions">
+                                <button class="btn btn-primary toggle-order" data-id="${order.id}" data-completed="${!order.completed}">
+                                    ${order.completed ? 'Mark as new' : 'Mark completed'}
+                                </button>
+                                <button class="btn delete-order" data-id="${order.id}" style="color: var(--red);">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+
+                // Обработчики
+                document.querySelectorAll('.toggle-order').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.dataset.id;
+                        const completed = btn.dataset.completed === 'true';
+                        await db.collection('orders').doc(id).update({ completed });
+                        this.showToast('Order status updated');
+                        this.renderAdminOrders();
+                    });
+                });
+                document.querySelectorAll('.delete-order').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        if (!confirm('Delete order?')) return;
+                        const id = btn.dataset.id;
+                        await db.collection('orders').doc(id).delete();
+                        this.showToast('Order deleted');
+                        this.renderAdminOrders();
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                this.showToast('Failed to load orders');
+            }
+        },
+
+        // === Оформление заказа ===
+        async submitOrder() {
+            const address = document.getElementById('orderAddress').value.trim();
+            const date = document.getElementById('orderDate').value;
+            const time = document.getElementById('orderTime').value;
+            const recipient = document.getElementById('orderRecipient').value.trim();
+
+            if (!address || !date || !time || !recipient) {
+                this.showToast('Please fill all fields');
+                return;
+            }
+
+            if (this.cart.length === 0) {
+                this.showToast('Cart is empty');
+                return;
+            }
+
+            const orderData = {
+                address,
+                date,
+                time,
+                recipient,
+                products: this.cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity
+                })),
+                completed: false,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await db.collection('orders').add(orderData);
+                this.showToast('Order submitted successfully!');
+                this.cart = [];
+                this.updateCartBadge();
+                this.closeModal(document.getElementById('orderModal'));
+                this.closeModal(document.getElementById('cartModal'));
+                if (isAdmin) this.renderAdminOrders();
+            } catch (error) {
+                console.error('Order submission error:', error);
+                this.showToast('Error submitting order');
+            }
+        },
+
+        // === Обработчики событий ===
+        setupEventListeners() {
+            // Навигация по нижнему меню
+            document.querySelectorAll('.nav').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const category = btn.dataset.category;
+                    this.currentCategory = category;
+                    this.renderCatalog();
+                    // Подсветка активной кнопки
+                    document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            // Кнопка админки
+            document.getElementById('adminBtn').addEventListener('click', () => {
+                if (isAdmin) this.goToScreen('admin-screen');
+            });
+            document.getElementById('backToCatalogBtn').addEventListener('click', () => {
+                this.goToScreen('catalog-screen');
+            });
+
+            // Корзина
+            document.getElementById('cartBtn').addEventListener('click', () => {
+                this.renderCartModal();
+                this.openModal(document.getElementById('cartModal'));
+            });
+            document.getElementById('closeCartModal').addEventListener('click', () => {
+                this.closeModal(document.getElementById('cartModal'));
+            });
+            document.getElementById('closeCartBtn').addEventListener('click', () => {
+                this.closeModal(document.getElementById('cartModal'));
+            });
+
+            // Переход к оформлению заказа
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                if (this.cart.length === 0) {
+                    this.showToast('Cart is empty');
+                    return;
+                }
+                this.closeModal(document.getElementById('cartModal'));
+                this.openModal(document.getElementById('orderModal'));
+            });
+
+            // Кнопки в модалке заказа
+            document.getElementById('closeOrderModal').addEventListener('click', () => {
+                this.closeModal(document.getElementById('orderModal'));
+            });
+            document.getElementById('cancelOrderBtn').addEventListener('click', () => {
+                this.closeModal(document.getElementById('orderModal'));
+            });
+            document.getElementById('submitOrderBtn').addEventListener('click', () => {
+                this.submitOrder();
+            });
+
+            // Админка: переключение вкладок
+            document.getElementById('adminProductsTabBtn').addEventListener('click', () => {
+                document.getElementById('adminProductsPanel').style.display = 'block';
+                document.getElementById('adminOrdersPanel').style.display = 'none';
+            });
+            document.getElementById('adminOrdersTabBtn').addEventListener('click', () => {
+                document.getElementById('adminProductsPanel').style.display = 'none';
+                document.getElementById('adminOrdersPanel').style.display = 'block';
+                this.renderAdminOrders();
+            });
+
+            // Добавление товара
+            document.getElementById('addProductBtn').addEventListener('click', () => this.openAddProduct());
+            document.getElementById('closeProductModal').addEventListener('click', () => {
+                this.closeModal(document.getElementById('productModal'));
+            });
+            document.getElementById('cancelProductBtn').addEventListener('click', () => {
+                this.closeModal(document.getElementById('productModal'));
+            });
+            document.getElementById('saveProductBtn').addEventListener('click', () => this.saveProduct());
+
+            // Предпросмотр изображения
+            document.getElementById('productImage').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        document.getElementById('previewImg').src = event.target.result;
+                        document.getElementById('previewImg').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Оверлей закрывает все модалки
+            this.elements.overlay.addEventListener('click', () => {
+                this.closeModal(document.getElementById('productModal'));
+                this.closeModal(document.getElementById('cartModal'));
+                this.closeModal(document.getElementById('orderModal'));
+            });
+        }
+    };
+
+    // Запуск приложения
+    document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
